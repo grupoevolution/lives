@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>LiveLabs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#060411;--bg2:#0B0820;--bg3:#100D24;
+  --sf:rgba(255,255,255,0.035);--sf2:rgba(255,255,255,0.055);--sf3:rgba(255,255,255,0.08);
+  --bd:rgba(255,255,255,0.07);--bd2:rgba(255,255,255,0.12);
+  --text:#F0ECFF;--muted:rgba(238,232,255,0.4);--muted2:rgba(238,232,255,0.55);
+  --tt:#00E5FF;--tt-r:0,229,255;
+  --ig:#FF0099;--ig-r:255,0,153;
+  --igg:#8B5CF6;--igg-r:139,92,246;
+  --gold:#FFD60A;--gold-r:255,214,10;
+  --green:#22DD88;--green-r:34,221,136;
+  --red:#FF4757;
+  --r:16px;--rsm:12px;
+}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 90% 50% at 15% 0%,rgba(0,229,255,.06) 0%,transparent 50%),
+    radial-gradient(ellipse 70% 50% at 85% 90%,rgba(255,0,153,.06) 0%,transparent 50%),
+    radial-gradient(ellipse 50% 40% at 50% 50%,rgba(139,92,246,.04) 0%,transparent 50%)}
+.app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:0 16px 60px}
+
+/* ── HEADER ─────────────────────────────────────────────── */
+.hdr{padding:24px 0 18px;margin-bottom:18px;text-align:center}
+.hdr-brand{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:16px}
+.logo-wrap{width:46px;height:46px;border-radius:13px;overflow:hidden;flex-shrink:0;border:1.5px solid rgba(0,229,255,.25);box-shadow:0 0 20px rgba(0,229,255,.15),inset 0 0 10px rgba(0,229,255,.05)}
+.logo-wrap img{width:100%;height:100%;object-fit:cover}
+.brand-name{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:6px;background:linear-gradient(90deg,var(--tt) 0%,#7B61FF 50%,var(--ig) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1}
+.brand-sub{font-size:9px;color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin-top:3px}
+.hdr-controls{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
+.date-tag{font-size:11px;font-weight:600;color:var(--muted2);background:var(--sf2);border:1px solid var(--bd);border-radius:20px;padding:5px 14px;white-space:nowrap}
+.rinfo{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.rspin{width:10px;height:10px;border:1.5px solid var(--bd);border-top-color:var(--tt);border-radius:50%}
+.rspin.on{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.btn-sm{background:var(--sf2);border:1px solid var(--bd);color:var(--muted2);border-radius:20px;padding:5px 12px;font-family:'Outfit',sans-serif;font-size:10px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:4px;white-space:nowrap;transition:all .2s;letter-spacing:.3px}
+.btn-sm:hover{border-color:rgba(0,229,255,.3);color:var(--tt);background:rgba(0,229,255,.06)}
+.btn-sm:active{opacity:.7}
+.btn-sm svg{width:11px;height:11px;flex-shrink:0}
+.btn-dl{background:linear-gradient(135deg,rgba(0,180,210,.85),rgba(100,0,255,.85),rgba(200,0,130,.85));color:#fff;border:none;border-radius:20px;padding:5px 14px;font-family:'Outfit',sans-serif;font-size:10px;font-weight:700;cursor:pointer;letter-spacing:.5px;display:flex;align-items:center;gap:5px;white-space:nowrap;transition:all .2s;box-shadow:0 2px 12px rgba(100,0,255,.2)}
+.btn-dl:hover{box-shadow:0 4px 20px rgba(100,0,255,.35)}
+.btn-dl:active{opacity:.7}
+.btn-dl svg{width:11px;height:11px;flex-shrink:0}
+
+/* ── IMPORT AREA ─────────────────────────────────────────── */
+.import-area{display:none;margin-bottom:14px;background:var(--sf);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--bd);border-radius:var(--r);padding:16px;text-align:center}
+.import-area.show{display:block}
+.import-area p{font-size:11px;color:var(--muted);margin-bottom:10px}
+.import-area input[type=file]{display:none}
+.import-drop{border:2px dashed var(--bd);border-radius:12px;padding:24px 16px;cursor:pointer;transition:all .2s}
+.import-drop:hover{border-color:rgba(0,229,255,.35);background:rgba(0,229,255,.03)}
+.import-drop span{font-size:12px;color:var(--muted)}
+.import-progress{margin-top:10px;font-size:12px;color:var(--tt)}
+.import-btns{display:flex;gap:8px;margin-top:10px;justify-content:center}
+.btn-danger{background:rgba(255,71,87,.1);border:1px solid rgba(255,71,87,.25);color:var(--red);border-radius:20px;padding:6px 14px;font-family:'Outfit',sans-serif;font-size:10px;font-weight:700;cursor:pointer}
+
+/* ── DATE FILTER ─────────────────────────────────────────── */
+.filter-wrap{display:flex;align-items:center;gap:6px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.filter-wrap::-webkit-scrollbar{display:none}
+.fpill{flex-shrink:0;background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:6px 16px;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;transition:all .2s;letter-spacing:.3px}
+.fpill:active{opacity:.7}
+.fpill.active{background:rgba(0,229,255,.1);border-color:rgba(0,229,255,.35);color:var(--tt);box-shadow:0 0 12px rgba(0,229,255,.08)}
+.fpill.custom.active{background:rgba(139,92,246,.1);border-color:rgba(139,92,246,.35);color:#8B5CF6;box-shadow:0 0 12px rgba(139,92,246,.08)}
+
+.custom-range{display:none;margin-bottom:14px;background:var(--sf);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--bd);border-radius:var(--r);padding:14px;gap:10px;align-items:center;flex-wrap:wrap}
+.custom-range.show{display:flex}
+.custom-range label{font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase}
+.custom-range input[type=date]{background:var(--sf2);border:1px solid var(--bd);border-radius:10px;padding:8px 12px;color:var(--text);font-family:'Outfit',sans-serif;font-size:12px;flex:1;min-width:130px;-webkit-appearance:none}
+.custom-range input[type=date]::-webkit-calendar-picker-indicator{filter:invert(0.8)}
+.btn-apply{background:rgba(0,229,255,.12);border:1px solid rgba(0,229,255,.3);color:var(--tt);border-radius:20px;padding:8px 16px;font-family:'Outfit',sans-serif;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+
+.period-label{font-size:10px;color:var(--muted);text-align:center;margin-bottom:16px;letter-spacing:.5px}
+.period-label strong{color:var(--muted2)}
+
+/* ── GOAL BAR ──────────────────────────────────────────── */
+.goal-card{
+  background:var(--sf);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid var(--bd);border-radius:var(--r);
+  padding:20px 20px 18px;margin-bottom:14px;
+  position:relative;overflow:hidden;
+  animation:fadeUp .35s both;
+}
+.goal-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1.5px;background:linear-gradient(90deg,transparent,var(--tt),var(--ig),transparent)}
+.goal-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.goal-label{font-size:9px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted)}
+.goal-nums{display:flex;align-items:baseline;gap:4px}
+.goal-current{font-family:'Bebas Neue',sans-serif;font-size:38px;line-height:1;transition:color .5s}
+.goal-slash{font-size:14px;color:var(--muted);font-weight:300}
+.goal-target{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--muted);line-height:1}
+.goal-pct{font-family:'Bebas Neue',sans-serif;font-size:20px;line-height:1;padding:4px 10px;border-radius:20px;transition:all .5s}
+.goal-track{position:relative;height:8px;background:var(--sf3);border-radius:8px;overflow:hidden}
+.goal-fill{height:100%;border-radius:8px;transition:width 1s cubic-bezier(.4,0,.2,1);position:relative}
+.goal-fill::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.2) 50%,transparent 100%);animation:goalShimmer 2s ease-in-out infinite}
+@keyframes goalShimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.goal-markers{display:flex;justify-content:space-between;margin-top:6px}
+.goal-marker{font-size:8px;color:var(--muted);letter-spacing:1px}
+
+/* ── TOTAL CARD ────────────────────────────────────────── */
+.total-card{
+  background:linear-gradient(135deg,rgba(255,214,10,.04),rgba(255,214,10,.01));
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid rgba(var(--gold-r),.15);border-radius:var(--r);
+  padding:20px 20px 16px;margin-bottom:14px;
+  position:relative;overflow:hidden;
+  animation:fadeUp .4s both;
+}
+.total-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1.5px;background:linear-gradient(90deg,transparent 10%,var(--gold) 50%,transparent 90%)}
+.total-card-inner{display:flex;align-items:center;justify-content:space-between}
+.tot-side{text-align:center}
+.tot-side-label{font-size:8px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.tot-side-num{font-family:'Bebas Neue',sans-serif;font-size:42px;line-height:1;color:var(--gold)}
+.tot-side-sub{font-size:9px;color:rgba(var(--gold-r),.45);margin-top:2px}
+.tot-center{text-align:center;flex:1}
+.tot-label{font-size:9px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted)}
+.tot-rev{font-family:'Bebas Neue',sans-serif;font-size:22px;color:rgba(var(--gold-r),.5);line-height:1;margin-top:4px}
+.tot-sub{display:flex;gap:12px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(var(--gold-r),.08);flex-wrap:wrap}
+.tot-sub-item{font-size:10px;color:var(--muted);letter-spacing:.3px}
+.tot-sub-item strong{color:var(--muted2);font-weight:700}
+
+/* ── PLATFORM CARDS ─────────────────────────────────────── */
+.pcards{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.pc{
+  background:var(--sf);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid var(--bd);border-radius:var(--r);
+  padding:18px 18px 14px;position:relative;overflow:hidden;
+  animation:fadeUp .4s both;transition:border-color .3s,box-shadow .3s;
+}
+.pc:hover{border-color:rgba(255,255,255,.12)}
+.pc.tt{border-color:rgba(var(--tt-r),.15)}.pc.tt:hover{border-color:rgba(var(--tt-r),.3);box-shadow:0 0 20px rgba(var(--tt-r),.05)}
+.pc.ig{border-color:rgba(var(--ig-r),.15)}.pc.ig:hover{border-color:rgba(var(--ig-r),.3);box-shadow:0 0 20px rgba(var(--ig-r),.05)}
+.pc.igg{border-color:rgba(var(--igg-r),.15)}.pc.igg:hover{border-color:rgba(var(--igg-r),.3);box-shadow:0 0 20px rgba(var(--igg-r),.05)}
+.pc::before{content:'';position:absolute;top:0;left:0;right:0;height:1.5px;border-radius:var(--r) var(--r) 0 0}
+.pc.tt::before{background:linear-gradient(90deg,transparent,#004DFF,var(--tt),transparent)}
+.pc.ig::before{background:linear-gradient(90deg,transparent,#8800FF,var(--ig),transparent)}
+.pc.igg::before{background:linear-gradient(90deg,transparent,#6D28D9,var(--igg),transparent)}
+
+.pc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.pc-plat{display:flex;align-items:center;gap:10px}
+.pc-icon{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid transparent}
+.tt .pc-icon{background:rgba(var(--tt-r),.1);border-color:rgba(var(--tt-r),.1)}
+.ig .pc-icon{background:rgba(var(--ig-r),.1);border-color:rgba(var(--ig-r),.1)}
+.igg .pc-icon{background:rgba(var(--igg-r),.1);border-color:rgba(var(--igg-r),.1)}
+.pc-icon svg{width:16px;height:16px}
+.tt .pc-icon svg{fill:var(--tt)}.ig .pc-icon svg{fill:var(--ig)}.igg .pc-icon svg{fill:var(--igg)}
+.pc-name{font-size:10px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted)}
+.pc-ldot{width:8px;height:8px;border-radius:50%;transition:background .3s}
+.pc-ldot.on{background:var(--green);animation:pulse 1.5s ease-in-out infinite;box-shadow:0 0 6px var(--green)}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.5)}}
+
+.pc-main-row{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:4px}
+.pc-num{font-family:'Bebas Neue',sans-serif;font-size:54px;line-height:1;letter-spacing:1px}
+.tt .pc-num{color:var(--tt)}.ig .pc-num{color:var(--ig)}.igg .pc-num{color:var(--igg)}
+.pc-rev-wrap{text-align:right}
+.pc-rev{font-family:'Bebas Neue',sans-serif;font-size:22px;line-height:1}
+.tt .pc-rev{color:rgba(var(--tt-r),.6)}.ig .pc-rev{color:rgba(var(--ig-r),.6)}.igg .pc-rev{color:rgba(var(--igg-r),.6)}
+.pc-rev-lbl{font-size:8px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-top:3px}
+.pc-nums-lbl{display:flex;justify-content:space-between;margin-bottom:14px}
+.pc-num-lbl{font-size:9px;color:var(--muted);letter-spacing:.5px}
+
+.pc-div{height:1px;background:var(--bd);margin-bottom:12px}
+.pc-bot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pc-metrics{display:flex;gap:14px}
+.pc-metric{font-size:11px;color:var(--muted)}
+.pc-metric strong{color:var(--muted2);font-weight:700}
+.pc-metric .gold{color:var(--gold)}.pc-metric .green{color:var(--green)}
+.pc-conv{font-size:10px;font-weight:700;padding:4px 10px;border-radius:20px;background:rgba(var(--gold-r),.08);border:1px solid rgba(var(--gold-r),.15);color:var(--gold);letter-spacing:.3px;white-space:nowrap}
+
+/* ── SECTIONS ───────────────────────────────────────────── */
+.sec{background:var(--sf);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--bd);border-radius:var(--r);padding:18px 16px;margin-bottom:14px;animation:fadeUp .4s .08s both}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.sec-title{font-size:10px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:7px}
+.sec-title svg{width:13px;height:13px;opacity:.45;flex-shrink:0}
+.sec-n{font-size:10px;color:var(--muted)}
+
+/* ── CHARTS ─────────────────────────────────────────────── */
+.cleg{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.cleg-i{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted);letter-spacing:.3px}
+.cleg-d{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.cwrap{position:relative;height:175px}
+
+/* ── SESSIONS ───────────────────────────────────────────── */
+.sgrid{display:flex;flex-direction:column;gap:8px}
+.srow{display:flex;align-items:center;gap:11px;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--rsm);padding:12px 14px;position:relative;overflow:hidden;transition:border-color .2s}
+.srow:hover{border-color:var(--bd2)}
+.srow::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px 0 0 3px}
+.srow.s-tiktok::before{background:var(--tt)}
+.srow.s-ig_aovivo::before{background:var(--ig)}
+.srow.s-ig_gravada::before{background:var(--igg)}
+.srow.live-now{border-color:rgba(var(--green-r),.25);box-shadow:0 0 15px rgba(var(--green-r),.05)}
+.sbadge{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sbadge svg{width:14px;height:14px}
+.srow.s-tiktok .sbadge{background:rgba(var(--tt-r),.08)}.srow.s-ig_aovivo .sbadge{background:rgba(var(--ig-r),.08)}.srow.s-ig_gravada .sbadge{background:rgba(var(--igg-r),.08)}
+.srow.s-tiktok .sbadge svg{fill:var(--tt)}.srow.s-ig_aovivo .sbadge svg{fill:var(--ig)}.srow.s-ig_gravada .sbadge svg{fill:var(--igg)}
+.sinfo{flex:1;min-width:0}
+.slbl{font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smeta{font-size:9px;color:var(--muted);margin-top:3px;letter-spacing:.3px}
+.sstats{display:flex;gap:12px;align-items:center;flex-shrink:0}
+.sstat{text-align:center}
+.snum{font-family:'Bebas Neue',sans-serif;font-size:20px;line-height:1}
+.srow.s-tiktok .snum{color:var(--tt)}.srow.s-ig_aovivo .snum{color:var(--ig)}.srow.s-ig_gravada .snum{color:var(--igg)}
+.sslbl{font-size:8px;color:var(--muted);letter-spacing:1px;margin-top:2px}
+.sstatus{font-size:8px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:3px 9px;border-radius:20px;flex-shrink:0}
+.sstatus.live{background:rgba(var(--green-r),.08);color:var(--green);border:1px solid rgba(var(--green-r),.2)}
+.sstatus.done{background:var(--sf);color:var(--muted);border:1px solid var(--bd)}
+.srow{cursor:pointer}
+.srow-detail{display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--bd);width:100%}
+.srow-detail.open{display:block}
+.sd-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.sd-item{background:rgba(255,255,255,.03);border:1px solid var(--bd);border-radius:8px;padding:10px 8px;text-align:center}
+.sd-item-label{font-size:8px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.sd-item-val{font-family:'Bebas Neue',sans-serif;font-size:20px;line-height:1}
+.sd-item-sub{font-size:8px;color:var(--muted);margin-top:3px}
+.sd-main .sd-item-val{color:var(--text)}
+.sd-bump .sd-item-val{color:var(--gold)}
+.sd-upsell .sd-item-val{color:var(--green)}
+.srow-expand{font-size:8px;color:var(--muted);letter-spacing:1px;text-align:center;margin-top:6px;opacity:.5}
+
+/* ── HISTORY ─────────────────────────────────────────────── */
+.hist-list{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto}
+.hist-list::-webkit-scrollbar{width:3px}.hist-list::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:3px}
+.hday{background:var(--sf2);border:1px solid var(--bd);border-radius:var(--rsm);padding:12px 14px;transition:border-color .2s}
+.hday:hover{border-color:var(--bd2)}
+.hday-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.hdate{font-size:11px;font-weight:600;letter-spacing:.3px}.htotal{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--gold)}
+.hbars{display:flex;flex-direction:column;gap:6px}
+.hbar-row{display:flex;align-items:center;gap:8px}
+.hbar-lbl{font-size:9px;color:var(--muted);width:72px;flex-shrink:0;letter-spacing:.3px}
+.hbar-track{flex:1;height:4px;background:rgba(255,255,255,.04);border-radius:4px;overflow:hidden}
+.hbar-fill{height:100%;border-radius:4px;transition:width .6s ease}
+.fill-tt{background:linear-gradient(90deg,rgba(var(--tt-r),.4),var(--tt))}
+.fill-ig{background:linear-gradient(90deg,rgba(var(--ig-r),.4),var(--ig))}
+.fill-igg{background:linear-gradient(90deg,rgba(var(--igg-r),.4),var(--igg))}
+.hbar-n{font-size:9px;color:var(--muted);width:22px;text-align:right;font-variant-numeric:tabular-nums}
+
+.empty{text-align:center;padding:32px 16px;color:var(--muted);font-size:11px;letter-spacing:.3px}
+.empty-ico{width:40px;height:40px;margin:0 auto 10px;background:var(--sf2);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.empty-ico svg{width:16px;height:16px;fill:var(--muted);opacity:.4}
+
+/* ── WEEKDAY CHART ──────────────────────────────────── */
+.weekday-bars{display:flex;align-items:flex-end;gap:6px;height:100px;padding:0 4px}
+.wd-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.wd-bar{width:100%;border-radius:6px 6px 3px 3px;min-height:4px;transition:height .6s cubic-bezier(.4,0,.2,1);position:relative}
+.wd-bar-val{font-family:'Bebas Neue',sans-serif;font-size:14px;color:var(--muted2);line-height:1}
+.wd-bar-lbl{font-size:9px;color:var(--muted);font-weight:600;letter-spacing:.5px}
+.wd-avg{font-size:8px;color:var(--muted);margin-top:2px}
+
+/* ── TICKET MEDIO ───────────────────────────────────── */
+.ticket-cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.tcard{background:var(--sf2);border:1px solid var(--bd);border-radius:var(--rsm);padding:14px 10px;text-align:center;position:relative;overflow:hidden}
+.tcard::before{content:'';position:absolute;top:0;left:0;right:0;height:1.5px}
+.tcard.tc-tt::before{background:linear-gradient(90deg,transparent,var(--tt),transparent)}
+.tcard.tc-ig::before{background:linear-gradient(90deg,transparent,var(--ig),transparent)}
+.tcard.tc-igg::before{background:linear-gradient(90deg,transparent,var(--igg),transparent)}
+.tcard-label{font-size:8px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.tcard-val{font-family:'Bebas Neue',sans-serif;font-size:28px;line-height:1}
+.tcard.tc-tt .tcard-val{color:var(--tt)}.tcard.tc-ig .tcard-val{color:var(--ig)}.tcard.tc-igg .tcard-val{color:var(--igg)}
+.tcard-sub{font-size:9px;color:var(--muted);margin-top:4px}
+
+/* ── TOP SESSIONS ───────────────────────────────────── */
+.top-list{display:flex;flex-direction:column;gap:6px}
+.top-item{display:flex;align-items:center;gap:10px;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--rsm);padding:10px 14px;position:relative;overflow:hidden}
+.top-item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px 0 0 3px}
+.top-item.tp-tiktok::before{background:var(--tt)}.top-item.tp-ig_aovivo::before{background:var(--ig)}.top-item.tp-ig_gravada::before{background:var(--igg)}
+.top-rank{font-family:'Bebas Neue',sans-serif;font-size:22px;line-height:1;width:24px;text-align:center;flex-shrink:0}
+.top-rank.r1{color:var(--gold)}.top-rank.r2{color:rgba(var(--gold-r),.6)}.top-rank.r3{color:rgba(var(--gold-r),.4)}.top-rank.rn{color:var(--muted)}
+.top-info{flex:1;min-width:0}
+.top-label{font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-meta{font-size:9px;color:var(--muted);margin-top:2px}
+.top-stats{display:flex;gap:10px;flex-shrink:0;align-items:center}
+.top-stat{text-align:center}
+.top-stat-n{font-family:'Bebas Neue',sans-serif;font-size:18px;line-height:1}
+.top-stat-l{font-size:7px;color:var(--muted);letter-spacing:1px;margin-top:1px}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── REPORT (hidden) ─────────────────────────────────────── */
+#rpt-wrap{position:fixed;top:-9999px;left:-9999px;z-index:-1;width:580px;border-radius:20px;overflow:hidden;font-family:'Outfit',sans-serif;color:#EEE8FF}
+.ri{background:linear-gradient(155deg,#0E0928 0%,#07050F 55%,#0A061C 100%);padding:36px 36px 32px}
+.rh{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.rlogo{display:flex;align-items:center;gap:10px}
+.rlogo-img{width:34px;height:34px;border-radius:9px;overflow:hidden;border:1px solid rgba(0,229,255,.3)}
+.rlogo-img img{width:100%;height:100%;object-fit:cover}
+.rlogo-n{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:4px;background:linear-gradient(90deg,#00E5FF,#7B61FF,#FF0099);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.rdate{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.4);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);padding:5px 12px;border-radius:20px}
+.rtitle{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:3px;background:linear-gradient(90deg,#fff 35%,rgba(0,229,255,.8));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;margin-bottom:6px}
+.rsub{font-size:11px;color:rgba(255,255,255,.35);margin-bottom:24px;letter-spacing:1px;text-transform:uppercase}
+.rcards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:20px}
+.rcard{border-radius:10px;padding:14px;border-top:2px solid}
+.rc-tt{background:rgba(0,229,255,.09);border-color:#00E5FF}.rc-ig{background:rgba(255,0,153,.09);border-color:#FF0099}.rc-igg{background:rgba(139,92,246,.09);border-color:#8B5CF6}
+.rcard-p{font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:7px}
+.rcard-n{font-family:'Bebas Neue',sans-serif;font-size:36px;line-height:1;margin-bottom:2px}
+.rc-tt .rcard-n{color:#00E5FF}.rc-ig .rcard-n{color:#FF0099}.rc-igg .rcard-n{color:#8B5CF6}
+.rcard-s{font-size:10px;color:rgba(255,255,255,.38)}
+.rdiv{height:1px;background:rgba(255,255,255,.07);margin:18px 0}
+.rtot-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.rtot-lbl{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.38)}
+.rtot-det{font-size:11px;color:rgba(255,255,255,.38);margin-top:2px}
+.rtot-val{font-family:'Bebas Neue',sans-serif;font-size:32px;color:#FFD60A;letter-spacing:2px}
+.rsess-title{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:8px}
+.rsitem{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.04);border-radius:7px;padding:8px 11px;margin-bottom:5px}
+.rsname{font-size:11px;font-weight:500}.rscount{font-family:'Bebas Neue',sans-serif;font-size:17px}
+.rfooter{margin-top:22px;text-align:center;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.18)}
+
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:rgba(11,8,32,.95);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--bd);border-radius:20px;padding:10px 20px;font-size:12px;z-index:9999;pointer-events:none;opacity:0;transition:opacity .3s}
+.toast.show{opacity:1}
+.toast.success{border-color:rgba(var(--green-r),.3);color:var(--green)}
+.toast.error{border-color:rgba(255,71,87,.3);color:var(--red)}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="hdr-brand">
+    <div class="logo-wrap"><img src="/logo.jpeg" alt="LiveLabs"></div>
+    <div class="brand-text">
+      <div class="brand-name">LIVELABS</div>
+      <div class="brand-sub">Rastreador de Vendas em Tempo Real</div>
+    </div>
+  </div>
+  <div class="hdr-controls">
+    <div class="date-tag" id="date-tag">--/--/----</div>
+    <div class="rinfo"><div class="rspin" id="rspin"></div><span id="rlabel">...</span></div>
+    <button class="btn-sm" onclick="toggleImport()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>CSV</button>
+    <button class="btn-sm" onclick="exportCSV()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export</button>
+    <button class="btn-dl" onclick="downloadReport()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>Relatorio</button>
+  </div>
+</header>
+
+<!-- IMPORT -->
+<div class="import-area" id="import-area">
+  <p>Importe CSV da Kiwify (apenas vendas pagas serao processadas)</p>
+  <div class="import-drop" id="import-drop" onclick="document.getElementById('csv-file').click()"><span>Clique ou arraste o CSV aqui</span></div>
+  <input type="file" id="csv-file" accept=".csv" onchange="handleImport(this)">
+  <div class="import-progress" id="import-progress"></div>
+  <div class="import-btns"><button class="btn-danger" onclick="resetData()">Limpar Tudo</button></div>
+</div>
+
+<!-- FILTERS -->
+<div class="filter-wrap">
+  <div class="fpill active" data-filter="today" onclick="setFilter('today')">Hoje</div>
+  <div class="fpill" data-filter="yesterday" onclick="setFilter('yesterday')">Ontem</div>
+  <div class="fpill" data-filter="7d" onclick="setFilter('7d')">7 dias</div>
+  <div class="fpill" data-filter="month" onclick="setFilter('month')">Mensal</div>
+  <div class="fpill custom" data-filter="custom" onclick="toggleCustom()">Personalizado</div>
+</div>
+<div class="custom-range" id="custom-range">
+  <label>De</label><input type="date" id="date-from">
+  <label>Ate</label><input type="date" id="date-to">
+  <button class="btn-apply" onclick="applyCustom()">Aplicar</button>
+</div>
+<div class="period-label" id="period-label"></div>
+
+<!-- GOAL BAR -->
+<div class="goal-card" id="goal-card">
+  <div class="goal-top">
+    <div>
+      <div class="goal-label">Meta Diaria</div>
+      <div class="goal-nums">
+        <div class="goal-current" id="goal-current">0</div>
+        <div class="goal-slash">/</div>
+        <div class="goal-target" id="goal-target">100</div>
+      </div>
+    </div>
+    <div class="goal-pct" id="goal-pct">0%</div>
+  </div>
+  <div class="goal-track">
+    <div class="goal-fill" id="goal-fill" style="width:0%"></div>
+  </div>
+  <div class="goal-markers">
+    <div class="goal-marker">0</div>
+    <div class="goal-marker">25</div>
+    <div class="goal-marker">50</div>
+    <div class="goal-marker">75</div>
+    <div class="goal-marker">100</div>
+  </div>
+</div>
+
+<!-- TOTAL CARD -->
+<div class="total-card" id="card-total">
+  <div class="total-card-inner">
+    <div class="tot-side">
+      <div class="tot-side-label">Vendas</div>
+      <div class="tot-side-num" id="num-total">0</div>
+      <div class="tot-side-sub">total</div>
+    </div>
+    <div class="tot-center">
+      <div class="tot-label">Total Geral</div>
+      <div class="tot-rev" id="rev-total">R$0</div>
+    </div>
+    <div class="tot-side">
+      <div class="tot-side-label">Lives</div>
+      <div class="tot-side-num" id="sess-total-big">0</div>
+      <div class="tot-side-sub">sessoes</div>
+    </div>
+  </div>
+  <div class="tot-sub">
+    <div class="tot-sub-item"><strong id="bump-total">0</strong> bumps</div>
+    <div class="tot-sub-item">OB: <strong id="conv-ob-total" style="color:var(--gold)">0%</strong></div>
+    <div class="tot-sub-item"><strong id="upsell-total">0</strong> upsells</div>
+    <div class="tot-sub-item">UP: <strong id="conv-up-total" style="color:var(--green)">0%</strong></div>
+    <div class="tot-sub-item"><strong id="sess-total">0</strong> sessoes</div>
+  </div>
+</div>
+
+<!-- PLATFORM CARDS -->
+<div class="pcards">
+  <!-- TikTok -->
+  <div class="pc tt">
+    <div class="pc-top">
+      <div class="pc-plat"><div class="pc-icon"><svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.23 8.23 0 0 0 4.83 1.56V6.81a4.85 4.85 0 0 1-1.06-.12z"/></svg></div><div class="pc-name">TikTok</div></div>
+      <div class="pc-ldot" id="dot-tiktok"></div>
+    </div>
+    <div class="pc-main-row"><div class="pc-num" id="num-tiktok">0</div><div class="pc-rev-wrap"><div class="pc-rev" id="rev-tiktok">R$0</div><div class="pc-rev-lbl">Comissao</div></div></div>
+    <div class="pc-nums-lbl"><div class="pc-num-lbl">vendas</div></div>
+    <div class="pc-div"></div>
+    <div class="pc-bot">
+      <div class="pc-metrics"><div class="pc-metric"><strong class="gold" id="bump-tiktok">0</strong> bumps</div><div class="pc-metric"><strong class="green" id="upsell-tiktok">0</strong> upsells</div></div>
+      <div class="pc-conv" id="conv-tiktok">0% OB</div>
+    </div>
+  </div>
+  <!-- IG Ao Vivo -->
+  <div class="pc ig">
+    <div class="pc-top">
+      <div class="pc-plat"><div class="pc-icon"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4" style="fill:var(--bg2)"/><circle cx="17.5" cy="6.5" r="1.5" style="fill:var(--bg2)"/></svg></div><div class="pc-name">IG Ao Vivo</div></div>
+      <div class="pc-ldot" id="dot-ig_aovivo"></div>
+    </div>
+    <div class="pc-main-row"><div class="pc-num" id="num-ig_aovivo">0</div><div class="pc-rev-wrap"><div class="pc-rev" id="rev-ig_aovivo">R$0</div><div class="pc-rev-lbl">Comissao</div></div></div>
+    <div class="pc-nums-lbl"><div class="pc-num-lbl">vendas</div></div>
+    <div class="pc-div"></div>
+    <div class="pc-bot">
+      <div class="pc-metrics"><div class="pc-metric"><strong class="gold" id="bump-ig_aovivo">0</strong> bumps</div><div class="pc-metric"><strong class="green" id="upsell-ig_aovivo">0</strong> upsells</div></div>
+      <div class="pc-conv" id="conv-ig_aovivo">0% OB</div>
+    </div>
+  </div>
+  <!-- IG Gravada -->
+  <div class="pc igg">
+    <div class="pc-top">
+      <div class="pc-plat"><div class="pc-icon"><svg viewBox="0 0 24 24"><path d="M15 10l4.553-2.276A1 1 0 0 1 21 8.618v6.764a1 1 0 0 1-1.447.894L15 14v-4z"/><rect x="2" y="6" width="13" height="12" rx="2"/></svg></div><div class="pc-name">IG Gravada</div></div>
+      <div class="pc-ldot" id="dot-ig_gravada"></div>
+    </div>
+    <div class="pc-main-row"><div class="pc-num" id="num-ig_gravada">0</div><div class="pc-rev-wrap"><div class="pc-rev" id="rev-ig_gravada">R$0</div><div class="pc-rev-lbl">Comissao</div></div></div>
+    <div class="pc-nums-lbl"><div class="pc-num-lbl">vendas</div></div>
+    <div class="pc-div"></div>
+    <div class="pc-bot">
+      <div class="pc-metrics"><div class="pc-metric"><strong class="gold" id="bump-ig_gravada">0</strong> bumps</div><div class="pc-metric"><strong class="green" id="upsell-ig_gravada">0</strong> upsells</div></div>
+      <div class="pc-conv" id="conv-ig_gravada">0% OB</div>
+    </div>
+  </div>
+</div>
+
+<!-- CHART: TIMELINE -->
+<div class="sec">
+  <div class="sec-head"><div class="sec-title"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.5 18.5l6-6 4 4L22 6.92"/></svg><span id="chart-tl-title">Vendas por Horario</span></div></div>
+  <div class="cleg">
+    <div class="cleg-i"><div class="cleg-d" style="background:var(--tt)"></div>TikTok</div>
+    <div class="cleg-i"><div class="cleg-d" style="background:var(--ig)"></div>IG Ao Vivo</div>
+    <div class="cleg-i"><div class="cleg-d" style="background:var(--igg)"></div>IG Gravada</div>
+  </div>
+  <div class="cwrap"><canvas id="tlChart"></canvas></div>
+</div>
+
+<!-- CHART: COMPARISON -->
+<div class="sec">
+  <div class="sec-head"><div class="sec-title"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 21H2V3h2v16h2v-9h4v9h2V6h4v15h2v-5h4v5z"/></svg>Comparacao por Plataforma</div></div>
+  <div class="cleg">
+    <div class="cleg-i"><div class="cleg-d" style="background:rgba(255,255,255,.5)"></div>Vendas</div>
+    <div class="cleg-i"><div class="cleg-d" style="background:var(--gold)"></div>Bumps</div>
+    <div class="cleg-i"><div class="cleg-d" style="background:var(--green)"></div>Upsells</div>
+  </div>
+  <div class="cwrap"><canvas id="cpChart"></canvas></div>
+</div>
+
+<!-- DIA DA SEMANA -->
+<div class="sec" id="sec-weekday">
+  <div class="sec-head"><div class="sec-title"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10z"/></svg>Vendas por Dia da Semana</div></div>
+  <div class="weekday-bars" id="weekday-bars"></div>
+</div>
+
+<!-- TICKET MEDIO -->
+<div class="sec" id="sec-ticket">
+  <div class="sec-head"><div class="sec-title"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm0-4h-2V7h2v8z"/></svg>Ticket Medio por Plataforma</div></div>
+  <div class="ticket-cards" id="ticket-cards"></div>
+</div>
+
+<!-- TOP SESSOES -->
+<div class="sec" id="sec-top">
+  <div class="sec-head"><div class="sec-title"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.5 21H2V9h5.5v12zm7.25-18h-5.5v18h5.5V3zM22 11h-5.5v10H22V11z"/></svg>Top 3 Melhores Lives</div></div>
+  <div class="top-list" id="top-list"></div>
+</div>
+
+<!-- SESSIONS -->
+<div class="sec">
+  <div class="sec-head"><div class="sec-title"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/></svg>Sessoes de Live</div><div class="sec-n" id="sess-count">0 sessoes</div></div>
+  <div class="sgrid" id="sess-list"><div class="empty"><div class="empty-ico"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/></svg></div>Aguardando...</div></div>
+</div>
+
+<!-- HISTORY -->
+<div class="sec">
+  <div class="sec-head"><div class="sec-title"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>Historico</div></div>
+  <div class="hist-list" id="hist-list"><div class="empty"><div class="empty-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg></div>Sem historico</div></div>
+</div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- REPORT -->
+<div id="rpt-wrap"><div class="ri">
+  <div class="rh"><div class="rlogo"><div class="rlogo-img"><img src="/logo.jpeg" alt=""></div><div class="rlogo-n">LIVELABS</div></div><div class="rdate" id="rpt-date"></div></div>
+  <div class="rtitle">RELATORIO DO DIA</div><div class="rsub" id="rpt-sub"></div>
+  <div class="rcards" id="rpt-cards"></div><div class="rdiv"></div>
+  <div class="rtot-row"><div><div class="rtot-lbl">Total Geral</div><div class="rtot-det" id="rpt-tot-det"></div></div><div class="rtot-val" id="rpt-tot-val">0</div></div>
+  <div class="rsess-title">SESSOES DE LIVE</div><div id="rpt-sess"></div>
+  <div class="rfooter">LIVELABS &bull; <span id="rpt-gen"></span></div>
+</div></div>
+
+<script>
+const PLATS={tiktok:{label:'TikTok',color:'#00E5FF',cls:'tt'},ig_aovivo:{label:'IG Ao Vivo',color:'#FF0099',cls:'ig'},ig_gravada:{label:'IG Gravada',color:'#8B5CF6',cls:'igg'}};
+const PLATKEYS=['tiktok','ig_aovivo','ig_gravada'];
+const PICONS={
+  tiktok:`<svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:#00E5FF"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.23 8.23 0 0 0 4.83 1.56V6.81a4.85 4.85 0 0 1-1.06-.12z"/></svg>`,
+  ig_aovivo:`<svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:#FF0099"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4" style="fill:#060411"/><circle cx="17.5" cy="6.5" r="1.5" style="fill:#060411"/></svg>`,
+  ig_gravada:`<svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:#8B5CF6"><path d="M15 10l4.553-2.276A1 1 0 0 1 21 8.618v6.764a1 1 0 0 1-1.447.894L15 14v-4z"/><rect x="2" y="6" width="13" height="12" rx="2"/></svg>`,
+};
+
+function todayISO(){return new Date().toLocaleString('sv-SE',{timeZone:'America/Sao_Paulo'}).slice(0,10)}
+function shiftDay(iso,n){const d=new Date(iso+'T12:00:00Z');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+function fmtBR(iso){if(!iso)return'';const[y,m,d]=iso.split('-');return`${d}/${m}/${y}`}
+function fmtBRL(c){return'R$'+((c||0)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function fmtTime(s){return s?s.slice(11,16):'--:--'}
+function animNum(el,target){const start=parseInt(el.textContent)||0;if(start===target)return;const step=Math.max(1,Math.ceil(Math.abs(target-start)/16));let cur=start;const t=setInterval(()=>{cur+=target>cur?step:-step;if((target>start&&cur>=target)||(target<=start&&cur<=target)){cur=target;clearInterval(t)}el.textContent=cur},25)}
+function showToast(msg,type){const t=document.getElementById('toast');t.textContent=msg;t.className='toast show '+type;setTimeout(()=>t.className='toast',3000)}
+
+let currentStart=todayISO(),currentEnd=todayISO(),currentFilterType='today';
+let dashData=null,tlChart=null,cpChart=null,refreshTimer=null,countdown=30;
+
+function setFilter(type){currentFilterType=type;const today=todayISO();if(type==='today'){currentStart=currentEnd=today}else if(type==='yesterday'){currentStart=currentEnd=shiftDay(today,-1)}else if(type==='7d'){currentStart=shiftDay(today,-6);currentEnd=today}else if(type==='month'){currentStart=today.slice(0,7)+'-01';currentEnd=today}document.querySelectorAll('.fpill').forEach(p=>p.classList.toggle('active',p.dataset.filter===type));document.getElementById('custom-range').classList.remove('show');load()}
+function toggleCustom(){const cr=document.getElementById('custom-range');const showing=cr.classList.toggle('show');if(showing){document.querySelectorAll('.fpill').forEach(p=>p.classList.toggle('active',p.dataset.filter==='custom'));document.getElementById('date-from').value=shiftDay(todayISO(),-6);document.getElementById('date-to').value=todayISO()}}
+function applyCustom(){const from=document.getElementById('date-from').value;const to=document.getElementById('date-to').value;if(!from||!to)return;currentStart=from;currentEnd=to;currentFilterType='custom';document.getElementById('custom-range').classList.remove('show');load()}
+function updatePeriodLabel(){const el=document.getElementById('period-label');if(currentStart===currentEnd)el.innerHTML=`Mostrando: <strong>${fmtBR(currentStart)}</strong>`;else el.innerHTML=`Mostrando: <strong>${fmtBR(currentStart)}</strong> ate <strong>${fmtBR(currentEnd)}</strong>`}
+
+function toggleImport(){document.getElementById('import-area').classList.toggle('show')}
+async function handleImport(input){const file=input.files[0];if(!file)return;const prog=document.getElementById('import-progress');prog.textContent='Importando...';const formData=new FormData();formData.append('file',file);try{const r=await fetch('/api/import-csv',{method:'POST',body:formData});const data=await r.json();if(data.ok){prog.textContent=`${data.imported} vendas | ${data.skipped} ignorados | ${data.errors} erros`;showToast(`${data.imported} vendas importadas!`,'success');load()}else{prog.textContent=`Erro: ${data.error}`;showToast('Erro na importacao','error')}}catch(e){prog.textContent='Erro de conexao';showToast('Erro','error')}input.value=''}
+function exportCSV(){window.open(`/api/export-csv?start=${currentStart}&end=${currentEnd}`,'_blank')}
+async function resetData(){if(!confirm('APAGAR TODOS os dados?'))return;if(!confirm('Certeza absoluta?'))return;try{const r=await fetch('/api/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({confirm:'RESET'})});const data=await r.json();if(data.ok){showToast('Dados apagados','success');load()}}catch(e){showToast('Erro','error')}}
+
+async function load(){document.getElementById('rspin').classList.add('on');document.getElementById('rlabel').textContent='...';clearInterval(refreshTimer);try{const[dash,hist]=await Promise.all([fetch(`/api/dashboard?start=${currentStart}&end=${currentEnd}`).then(r=>r.json()),fetch('/api/history').then(r=>r.json())]);dashData=dash;updatePeriodLabel();render(dash,hist)}catch(e){document.getElementById('rlabel').textContent='Erro'}finally{document.getElementById('rspin').classList.remove('on');countdown=30;tick()}}
+function tick(){if(currentFilterType!=='today'){document.getElementById('rlabel').textContent='Manual';return}clearInterval(refreshTimer);refreshTimer=setInterval(()=>{countdown--;if(countdown<=0){clearInterval(refreshTimer);load()}else document.getElementById('rlabel').textContent=`${countdown}s`},1000)}
+
+function render(dash,hist){
+  const isSingle=dash.isSingleDay;
+  document.getElementById('date-tag').textContent=isSingle?fmtBR(currentStart):`${fmtBR(currentStart)} - ${fmtBR(currentEnd)}`;
+  document.getElementById('chart-tl-title').textContent=isSingle?'Vendas por Horario':'Vendas por Dia';
+
+  // Goal bar (only show for single day)
+  const goalCard=document.getElementById('goal-card');
+  if(isSingle){
+    goalCard.style.display='';
+    const goal=dash.dailyGoal||100;
+    const sales=dash.totals?.total_sales||0;
+    const pct=Math.min(Math.round((sales/goal)*100),100);
+    document.getElementById('goal-target').textContent=goal;
+    animNum(document.getElementById('goal-current'),sales);
+    const pctEl=document.getElementById('goal-pct');
+    pctEl.textContent=pct+'%';
+    const fill=document.getElementById('goal-fill');
+    const cur=document.getElementById('goal-current');
+    if(pct<30){fill.style.background='linear-gradient(90deg,#FF4757,#FF6B81)';cur.style.color='#FF4757';pctEl.style.background='rgba(255,71,87,.1)';pctEl.style.borderColor='rgba(255,71,87,.15)';pctEl.style.color='#FF4757'}
+    else if(pct<70){fill.style.background='linear-gradient(90deg,#FFD60A,#FFED4A)';cur.style.color='#FFD60A';pctEl.style.background='rgba(255,214,10,.1)';pctEl.style.borderColor='rgba(255,214,10,.15)';pctEl.style.color='#FFD60A'}
+    else{fill.style.background='linear-gradient(90deg,#22DD88,#4AE3A1)';cur.style.color='#22DD88';pctEl.style.background='rgba(34,221,136,.1)';pctEl.style.borderColor='rgba(34,221,136,.15)';pctEl.style.color='#22DD88'}
+    setTimeout(()=>fill.style.width=pct+'%',50);
+  }else{goalCard.style.display='none'}
+
+  const active=(dash.activeSessions||[]).map(s=>s.platform);
+  const pm=dash.platformStats||{};
+
+  PLATKEYS.forEach(p=>{
+    const s=pm[p]||{sales:0,bumps:0,upsells:0,revenue:0,conv_ob:0};
+    animNum(document.getElementById(`num-${p}`),s.sales||0);
+    document.getElementById(`rev-${p}`).textContent=fmtBRL(s.revenue);
+    document.getElementById(`bump-${p}`).textContent=s.bumps||0;
+    document.getElementById(`upsell-${p}`).textContent=s.upsells||0;
+    document.getElementById(`conv-${p}`).textContent=`${s.conv_ob||0}% OB`;
+    const dot=document.getElementById(`dot-${p}`);
+    active.includes(p)?dot.classList.add('on'):dot.classList.remove('on');
+  });
+
+  const tot=dash.totals||{};
+  animNum(document.getElementById('num-total'),tot.total_sales||0);
+  animNum(document.getElementById('sess-total-big'),(dash.sessions||[]).length);
+  document.getElementById('rev-total').textContent=fmtBRL(tot.total_revenue);
+  document.getElementById('bump-total').textContent=tot.total_bumps||0;
+  document.getElementById('upsell-total').textContent=tot.total_upsells||0;
+  document.getElementById('conv-ob-total').textContent=`${tot.conv_ob||0}%`;
+  document.getElementById('conv-up-total').textContent=`${tot.conv_upsell||0}%`;
+  document.getElementById('sess-total').textContent=(dash.sessions||[]).length;
+
+  renderCharts(dash);renderWeekday(dash.weekdayStats||[]);renderTicket(dash.ticketMedio||{},pm);renderTop(dash.topSessions||[]);renderSessions(dash.sessions||[],active);renderHist(hist||[]);
+}
+
+function renderCharts(dash){
+  const isSingle=dash.isSingleDay;const tlCtx=document.getElementById('tlChart').getContext('2d');if(tlChart)tlChart.destroy();
+  const grad=(ctx,c)=>{const g=ctx.createLinearGradient(0,0,0,175);g.addColorStop(0,c+'40');g.addColorStop(1,c+'00');return g};
+  if(isSingle){
+    const hours=Array.from({length:24},(_,i)=>i);
+    const ds={tiktok:new Array(24).fill(0),ig_aovivo:new Array(24).fill(0),ig_gravada:new Array(24).fill(0)};
+    (dash.hourly||[]).forEach(r=>{if(ds[r.platform])ds[r.platform][r.hour]=r.count});
+    tlChart=new Chart(tlCtx,{type:'line',data:{labels:hours.map(h=>h.toString().padStart(2,'0')+'h'),datasets:[
+      {label:'TikTok',data:ds.tiktok,borderColor:'#00E5FF',borderWidth:1.5,backgroundColor:grad(tlCtx,'#00E5FF'),fill:true,tension:.4,pointRadius:1.5,pointHoverRadius:5,pointBackgroundColor:'#00E5FF'},
+      {label:'IG Ao Vivo',data:ds.ig_aovivo,borderColor:'#FF0099',borderWidth:1.5,backgroundColor:grad(tlCtx,'#FF0099'),fill:true,tension:.4,pointRadius:1.5,pointHoverRadius:5,pointBackgroundColor:'#FF0099'},
+      {label:'IG Gravada',data:ds.ig_gravada,borderColor:'#8B5CF6',borderWidth:1.5,backgroundColor:grad(tlCtx,'#8B5CF6'),fill:true,tension:.4,pointRadius:1.5,pointHoverRadius:5,pointBackgroundColor:'#8B5CF6'},
+    ]},options:chartOpts()});
+  }else{
+    const days=[...new Set((dash.hourly||[]).map(r=>r.day))].sort();
+    const ds={tiktok:{},ig_aovivo:{},ig_gravada:{}};
+    (dash.hourly||[]).forEach(r=>{if(ds[r.platform])ds[r.platform][r.day]=(ds[r.platform][r.day]||0)+r.count});
+    tlChart=new Chart(tlCtx,{type:'bar',data:{labels:days.map(d=>fmtBR(d)),datasets:[
+      {label:'TikTok',data:days.map(d=>ds.tiktok[d]||0),backgroundColor:'rgba(0,229,255,.5)',borderColor:'#00E5FF',borderWidth:1,borderRadius:5},
+      {label:'IG Ao Vivo',data:days.map(d=>ds.ig_aovivo[d]||0),backgroundColor:'rgba(255,0,153,.5)',borderColor:'#FF0099',borderWidth:1,borderRadius:5},
+      {label:'IG Gravada',data:days.map(d=>ds.ig_gravada[d]||0),backgroundColor:'rgba(139,92,246,.5)',borderColor:'#8B5CF6',borderWidth:1,borderRadius:5},
+    ]},options:{...chartOpts(),scales:{x:{grid:{display:false},ticks:{color:'rgba(238,232,255,.3)',font:{size:8,family:'Outfit'},maxTicksLimit:7}},y:{beginAtZero:true,grid:{color:'rgba(255,255,255,.03)'},ticks:{color:'rgba(238,232,255,.3)',font:{size:9,family:'Outfit'},stepSize:1}}}}});
+  }
+  const pm=dash.platformStats||{};const cpCtx=document.getElementById('cpChart').getContext('2d');if(cpChart)cpChart.destroy();
+  cpChart=new Chart(cpCtx,{type:'bar',data:{labels:PLATKEYS.map(p=>PLATS[p].label),datasets:[
+    {label:'Vendas',data:PLATKEYS.map(p=>pm[p]?.sales||0),backgroundColor:['rgba(0,229,255,.55)','rgba(255,0,153,.55)','rgba(139,92,246,.55)'],borderColor:['#00E5FF','#FF0099','#8B5CF6'],borderWidth:1.5,borderRadius:6},
+    {label:'Bumps',data:PLATKEYS.map(p=>pm[p]?.bumps||0),backgroundColor:'rgba(255,214,10,.4)',borderColor:'#FFD60A',borderWidth:1.5,borderRadius:6},
+    {label:'Upsells',data:PLATKEYS.map(p=>pm[p]?.upsells||0),backgroundColor:'rgba(34,221,136,.4)',borderColor:'#22DD88',borderWidth:1.5,borderRadius:6},
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(11,8,32,.95)',borderColor:'rgba(255,255,255,.08)',borderWidth:1,padding:8,cornerRadius:8}},scales:{x:{grid:{display:false},ticks:{color:'rgba(238,232,255,.4)',font:{size:10,family:'Outfit',weight:'600'}}},y:{beginAtZero:true,grid:{color:'rgba(255,255,255,.03)'},ticks:{color:'rgba(238,232,255,.3)',font:{size:9,family:'Outfit'},stepSize:1}}}}});
+}
+function chartOpts(){return{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(11,8,32,.95)',borderColor:'rgba(255,255,255,.08)',borderWidth:1,padding:8,cornerRadius:8}},scales:{x:{grid:{color:'rgba(255,255,255,.03)'},ticks:{color:'rgba(238,232,255,.3)',font:{size:9,family:'Outfit'},maxTicksLimit:8}},y:{beginAtZero:true,grid:{color:'rgba(255,255,255,.03)'},ticks:{color:'rgba(238,232,255,.3)',font:{size:9,family:'Outfit'},stepSize:1}}}}}
+
+function renderSessions(sessions,active){
+  const el=document.getElementById('sess-list');
+  document.getElementById('sess-count').textContent=`${sessions.length} ${sessions.length===1?'sessao':'sessoes'}`;
+  if(!sessions.length){el.innerHTML='<div class="empty"><div class="empty-ico"><svg viewBox="0 0 24 24" fill="currentColor" style="width:16px;height:16px;opacity:.4"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/></svg></div>Nenhuma sessao</div>';return}
+  el.innerHTML=sessions.map((s,idx)=>{const isLive=active.includes(s.platform);
+    return`<div class="srow s-${s.platform}${isLive?' live-now':''}" onclick="toggleDetail(${idx})">
+      <div class="sbadge">${PICONS[s.platform]||''}</div>
+      <div class="sinfo">
+        <div class="slbl">${s.label}</div>
+        <div class="smeta">${fmtTime(s.started_at)} &middot; ultima: ${fmtTime(s.last_sale_at)}</div>
+        <div class="srow-detail" id="sd-${idx}">
+          <div class="sd-grid">
+            <div class="sd-item sd-main"><div class="sd-item-label">Produto</div><div class="sd-item-val">${fmtBRL(s.rev_main||0)}</div><div class="sd-item-sub">${s.total_sales} vendas</div></div>
+            <div class="sd-item sd-bump"><div class="sd-item-label">Bumps</div><div class="sd-item-val">${fmtBRL(s.rev_bumps||0)}</div><div class="sd-item-sub">${s.total_bumps} bumps</div></div>
+            <div class="sd-item sd-upsell"><div class="sd-item-label">Upsell</div><div class="sd-item-val">${fmtBRL(s.rev_upsells||0)}</div><div class="sd-item-sub">${s.total_upsells||0} upsells</div></div>
+          </div>
+          <div class="srow-expand">TOTAL: ${fmtBRL(s.rev_total||0)}</div>
+        </div>
+      </div>
+      <div class="sstats">
+        <div class="sstat"><div class="snum">${s.total_sales}</div><div class="sslbl">VENDAS</div></div>
+        <div class="sstat"><div class="snum" style="color:var(--gold)">${s.total_bumps}</div><div class="sslbl">BUMPS</div></div>
+        <div class="sstat"><div class="snum" style="color:var(--green)">${s.total_upsells||0}</div><div class="sslbl">UPSELL</div></div>
+      </div>
+      <div class="sstatus ${isLive?'live':'done'}">${isLive?'Ao Vivo':'Encerrada'}</div>
+    </div>`}).join('');
+}
+function toggleDetail(idx){const el=document.getElementById('sd-'+idx);if(el)el.classList.toggle('open')}
+
+// ── WEEKDAY ──────────────────────────────────────────
+function renderWeekday(data){
+  const el=document.getElementById('weekday-bars');
+  const DOW=['Dom','Seg','Ter','Qua','Qui','Sex','Sab'];
+  const byDow={};data.forEach(r=>{byDow[r.dow]=r});
+  const maxSales=Math.max(...DOW.map((_,i)=>byDow[i]?.sales||0),1);
+  const colors=['rgba(255,0,153,.5)','rgba(0,229,255,.5)','rgba(0,229,255,.5)','rgba(0,229,255,.5)','rgba(0,229,255,.5)','rgba(0,229,255,.5)','rgba(139,92,246,.5)'];
+  const borders=['#FF0099','#00E5FF','#00E5FF','#00E5FF','#00E5FF','#00E5FF','#8B5CF6'];
+  el.innerHTML=DOW.map((d,i)=>{
+    const s=byDow[i]||{sales:0,days_count:0};
+    const pct=Math.max(Math.round((s.sales/maxSales)*100),4);
+    const avg=s.days_count>0?Math.round(s.sales/s.days_count):0;
+    return`<div class="wd-bar-wrap"><div class="wd-bar-val">${s.sales||0}</div><div class="wd-bar" style="height:${pct}%;background:${colors[i]};border:1px solid ${borders[i]}"></div><div class="wd-bar-lbl">${d}</div><div class="wd-avg">${avg}/dia</div></div>`;
+  }).join('');
+}
+
+// ── TICKET MEDIO ─────────────────────────────────────
+function renderTicket(ticketMedio,pm){
+  const el=document.getElementById('ticket-cards');
+  const cfg=[{p:'tiktok',cls:'tc-tt',label:'TikTok'},{p:'ig_aovivo',cls:'tc-ig',label:'IG Ao Vivo'},{p:'ig_gravada',cls:'tc-igg',label:'IG Gravada'}];
+  el.innerHTML=cfg.map(({p,cls,label})=>{
+    const ticket=ticketMedio[p]||0;
+    const customers=pm[p]?db_customers(pm[p]):0;
+    return`<div class="tcard ${cls}"><div class="tcard-label">${label}</div><div class="tcard-val">${fmtBRL(ticket)}</div><div class="tcard-sub">por cliente</div></div>`;
+  }).join('');
+}
+function db_customers(s){return s.sales||0}
+
+// ── TOP SESSIONS ─────────────────────────────────────
+function renderTop(sessions){
+  const el=document.getElementById('top-list');
+  if(!sessions.length){el.innerHTML='<div class="empty"><div class="empty-ico"><svg viewBox="0 0 24 24" fill="currentColor" style="width:16px;height:16px;opacity:.4"><path d="M7.5 21H2V9h5.5v12zm7.25-18h-5.5v18h5.5V3zM22 11h-5.5v10H22V11z"/></svg></div>Sem dados</div>';return}
+  el.innerHTML=sessions.map((s,i)=>{
+    const p=PLATS[s.platform]||{label:s.platform,color:'#fff'};
+    const rankCls=i===0?'r1':i===1?'r2':i===2?'r3':'rn';
+    return`<div class="top-item tp-${s.platform}"><div class="top-rank ${rankCls}">#${i+1}</div><div class="top-info"><div class="top-label">${s.label}</div><div class="top-meta">${fmtTime(s.started_at)} - ${fmtTime(s.last_sale_at)}</div></div><div class="top-stats"><div class="top-stat"><div class="top-stat-n" style="color:${p.color}">${s.total_sales}</div><div class="top-stat-l">VENDAS</div></div><div class="top-stat"><div class="top-stat-n" style="color:var(--gold)">${s.total_bumps}</div><div class="top-stat-l">BUMPS</div></div></div></div>`;
+  }).join('');
+}
+
+function renderHist(rows){
+  const el=document.getElementById('hist-list');if(!rows.length){el.innerHTML='<div class="empty"><div class="empty-ico"><svg viewBox="0 0 24 24" fill="currentColor" style="width:16px;height:16px;opacity:.4"><circle cx="12" cy="12" r="10"/></svg></div>Sem historico</div>';return}
+  const by={};rows.forEach(r=>{if(!by[r.date])by[r.date]={};by[r.date][r.platform]=r});
+  const dates=Object.keys(by).sort().reverse();const maxT=Math.max(...dates.map(d=>Object.values(by[d]).reduce((a,r)=>a+(r.sales||0),0)),1);
+  el.innerHTML=dates.map(date=>{const pd=by[date];const total=Object.values(pd).reduce((a,r)=>a+(r.sales||0),0);
+    const bars=[{p:'tiktok',lbl:'TikTok',cls:'fill-tt'},{p:'ig_aovivo',lbl:'IG Ao Vivo',cls:'fill-ig'},{p:'ig_gravada',lbl:'IG Gravada',cls:'fill-igg'}].map(({p,lbl,cls})=>{const n=pd[p]?.sales||0;const pct=Math.round(n/maxT*100);return`<div class="hbar-row"><div class="hbar-lbl">${lbl}</div><div class="hbar-track"><div class="hbar-fill ${cls}" style="width:${pct}%"></div></div><div class="hbar-n">${n}</div></div>`}).join('');
+    return`<div class="hday"><div class="hday-top"><div class="hdate">${fmtBR(date)}</div><div class="htotal">${total}</div></div><div class="hbars">${bars}</div></div>`}).join('');
+}
+
+async function downloadReport(){
+  if(!dashData)return;const btn=document.querySelector('.btn-dl');btn.textContent='...';btn.disabled=true;
+  try{const pm=dashData.platformStats||{};const tot=dashData.totals||{};const lbl=dashData.isSingleDay?fmtBR(currentStart):`${fmtBR(currentStart)} a ${fmtBR(currentEnd)}`;
+    document.getElementById('rpt-date').textContent=lbl.toUpperCase();document.getElementById('rpt-sub').textContent=`RESUMO DE VENDAS — ${lbl}`;
+    document.getElementById('rpt-cards').innerHTML=[{p:'tiktok',cls:'rc-tt'},{p:'ig_aovivo',cls:'rc-ig'},{p:'ig_gravada',cls:'rc-igg'}].map(({p,cls})=>{const s=pm[p]||{sales:0,bumps:0,revenue:0,conv_ob:0};return`<div class="rcard ${cls}"><div class="rcard-p">${PLATS[p].label}</div><div class="rcard-n">${s.sales||0}</div><div class="rcard-s">${s.bumps||0} bumps &bull; ${s.conv_ob||0}% &bull; ${fmtBRL(s.revenue)}</div></div>`}).join('');
+    document.getElementById('rpt-tot-val').textContent=tot.total_sales||0;document.getElementById('rpt-tot-det').textContent=`${tot.total_bumps||0} bumps &bull; ${tot.total_upsells||0} upsells &bull; ${tot.conv_ob||0}% conv &bull; ${fmtBRL(tot.total_revenue)}`;
+    const sess=dashData.sessions||[];document.getElementById('rpt-sess').innerHTML=sess.length?sess.map(s=>`<div class="rsitem"><div class="rsname">${s.label}</div><div class="rscount" style="color:${PLATS[s.platform]?.color||'#fff'}">${s.total_sales}</div></div>`).join(''):'<div style="font-size:10px;color:rgba(255,255,255,.28);padding:6px 0">Nenhuma sessao</div>';
+    document.getElementById('rpt-gen').textContent=new Date().toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'});
+    const wrap=document.getElementById('rpt-wrap');wrap.style.top='0';wrap.style.left='-9999px';await new Promise(r=>setTimeout(r,100));
+    const canvas=await html2canvas(wrap,{scale:2,backgroundColor:'#07050F',useCORS:true,logging:false});wrap.style.top='-9999px';
+    const a=document.createElement('a');a.download=`livelabs-${currentStart}.png`;a.href=canvas.toDataURL('image/png');a.click();
+  }catch(e){alert('Erro ao gerar.')}
+  btn.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:11px;height:11px"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>Relatorio`;btn.disabled=false;
+}
+
+load();
+</script>
+</body>
+</html>

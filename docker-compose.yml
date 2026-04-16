@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  live-tracker:
+    build: .
+    container_name: live-sales-tracker
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - PORT=3000
+      - TZ=America/Sao_Paulo
+      # Opcional: token para validar webhook da Kiwify
+      # - WEBHOOK_TOKEN=seu_token_aqui
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/status"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
